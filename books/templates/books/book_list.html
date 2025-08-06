@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>All Books</h1>
+    {% if user.is_superuser %}
+        <a href="{% url 'book_add' %}" class="btn btn-primary">Add New Book</a>
+    {% endif %}
+</div>
+
+<form method="GET" class="mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-auto">
+            <label for="searchQuery" class="col-form-label">Search:</label>
+        </div>
+        <div class="col-md-4">
+            <input type="text" id="searchQuery" name="q" class="form-control" value="{{ query }}">
+        </div>
+        <div class="col-auto">
+            <label for="orderBy" class="col-form-label">Sort by:</label>
+        </div>
+        <div class="col-md-3">
+            <select name="order_by" id="orderBy" class="form-select">
+                <option value="title" {% if order_by == 'title' %}selected{% endif %}>Title</option>
+                <option value="author" {% if order_by == 'author' %}selected{% endif %}>Author</option>
+                <option value="-price" {% if order_by == '-price' %}selected{% endif %}>Price (High to Low)</option>
+                <option value="price" {% if order_by == 'price' %}selected{% endif %}>Price (Low to High)</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-info">Apply</button>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    {% for book in books %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ book.author }}</h6>
+                <p class="card-text">
+                    <span class="text-decoration-line-through text-danger me-2">${{ book.price|floatformat:2 }}</span>
+                    <span class="fw-bold text-success">${{ book.discounted_price|floatformat:2 }}</span>
+                </p>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-outline-info">Details</a>
+                {% if user.is_superuser %}
+                    <div>
+                        <a href="{% url 'book_edit' book.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                        <a href="{% url 'book_delete' book.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No books found.</div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&order_by={{ order_by }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><a class="page-link" href="#">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</a></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&order_by={{ order_by }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

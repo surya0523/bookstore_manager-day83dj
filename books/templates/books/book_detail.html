@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card my-4 shadow">
+    <div class="card-header">
+        <h1 class="card-title mb-0">{{ book.title }}</h1>
+    </div>
+    <div class="card-body">
+        <h5 class="card-subtitle mb-2 text-muted">{{ book.author }}</h5>
+        <p class="card-text">{{ book.description }}</p>
+        <hr>
+        <div class="d-flex align-items-center">
+            <p class="me-3 mb-0"><strong>Price:</strong> <span class="text-decoration-line-through text-danger">${{ book.price|floatformat:2 }}</span></p>
+            <p class="mb-0"><strong>Final Price:</strong> <span class="fw-bold text-success">${{ final_price|floatformat:2 }}</span></p>
+        </div>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">Back to List</a>
+        {% if user.is_superuser %}
+            <a href="{% url 'book_edit' book.pk %}" class="btn btn-warning">Edit</a>
+            <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
